@@ -47,7 +47,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'test_value': 'ready'});
-    await bootstrap(Flavor.development);
+    await tester.pumpWidget(await createApp(Flavor.development));
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(KclusterApp));

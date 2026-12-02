@@ -10,17 +10,19 @@ import 'flavors.dart';
 
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(await createApp(flavor));
+}
+
+Future<Widget> createApp(Flavor flavor) async {
   final config = FlavorConfig(flavor);
   await dotenv.load(fileName: config.envFile);
   final preferences = await SharedPreferences.getInstance();
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        flavorConfigProvider.overrideWithValue(config),
-        sharedPreferencesProvider.overrideWithValue(preferences),
-      ],
-      child: const KclusterApp(),
-    ),
+  return ProviderScope(
+    overrides: [
+      flavorConfigProvider.overrideWithValue(config),
+      sharedPreferencesProvider.overrideWithValue(preferences),
+    ],
+    child: const KclusterApp(),
   );
 }

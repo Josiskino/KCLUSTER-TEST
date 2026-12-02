@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/platform/platform_ui_provider.dart';
 import '../../presentation/app_entry.dart';
+import '../../presentation/pages/interventions/intervention_details_screen.dart';
 import '../../presentation/widgets/common/platform_page.dart';
 import 'app_routes.dart';
 
@@ -18,6 +19,13 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.home,
         pageBuilder: (context, state) =>
             platformUi.page<void>(key: state.pageKey, child: const AppEntry()),
+      ),
+      GoRoute(
+        path: AppRoutes.interventionPattern,
+        pageBuilder: (context, state) => platformUi.page<void>(
+          key: state.pageKey,
+          child: InterventionDetailsScreen(id: state.pathParameters['id']!),
+        ),
       ),
     ],
     errorBuilder: (context, state) =>

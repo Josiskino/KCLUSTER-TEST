@@ -6,7 +6,7 @@
       "type": "dart",
       "request": "launch",
       "program": "lib/main_development.dart",
-      "toolArgs": ["--flavor", "development"]
+      "toolArgs": ["--flavor", "development", "--dart-define=FIREBASE_USE_EMULATOR=true"]
     },
     {
       "name": "KCLUSTER Staging",

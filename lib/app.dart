@@ -30,6 +30,11 @@ final class KclusterApp extends ConsumerWidget {
       return CupertinoApp.router(
         title: config.appName,
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: const [DefaultMaterialLocalizations.delegate],
+        builder: (_, child) => Theme(
+          data: dark ? KclusterTheme.darkTheme : KclusterTheme.lightTheme,
+          child: child!,
+        ),
         routerConfig: router,
         theme: dark
             ? KclusterCupertinoTheme.darkTheme
