@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:kcluster/main.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kcluster/app.dart';
+import 'package:kcluster/bootstrap.dart';
+import 'package:kcluster/config/router/app_router.dart';
+import 'package:kcluster/core/platform/app_platform.dart';
+import 'package:kcluster/core/platform/platform_ui_provider.dart';
+import 'package:kcluster/core/providers/config/flavor_provider.dart';
+import 'package:kcluster/core/providers/preferences/shared_preferences_provider.dart';
+import 'package:kcluster/flavors.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  for (final platform in [AppPlatform.android, AppPlatform.ios]) {
+    testWidgets('opens the home route on ${platform.name}', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appPlatformProvider.overrideWithValue(platform)],
+          child: const KclusterApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      final scaffold = platform == AppPlatform.ios
+          ? CupertinoPageScaffold
+          : Scaffold;
+      expect(find.byType(scaffold), findsOneWidget);
+      expect(find.text('KCLUSTER'), findsOneWidget);
+    });
+  }
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('shows a fallback for an unknown route', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: KclusterApp()));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(KclusterApp));
+    final container = ProviderScope.containerOf(context);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    container.read(appRouterProvider).go('/missing');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page not found'), findsOneWidget);
+  });
+
+  testWidgets('bootstraps the selected flavor with shared preferences', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'test_value': 'ready'});
+    await bootstrap(Flavor.development);
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(KclusterApp));
+    final container = ProviderScope.containerOf(context);
+    final preferences = container.read(sharedPreferencesProvider);
+
+    expect(container.read(flavorConfigProvider).flavor, Flavor.development);
+    expect(preferences.getString('test_value'), 'ready');
+    expect(find.text('KCLUSTER Dev'), findsOneWidget);
   });
 }

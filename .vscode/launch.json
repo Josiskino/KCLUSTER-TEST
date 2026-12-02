@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "KCLUSTER Development",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main_development.dart",
+      "toolArgs": ["--flavor", "development"]
+    },
+    {
+      "name": "KCLUSTER Staging",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main_staging.dart",
+      "toolArgs": ["--flavor", "staging"]
+    },
+    {
+      "name": "KCLUSTER Production",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main_production.dart",
+      "toolArgs": ["--flavor", "production"]
+    }
+  ]
+}
