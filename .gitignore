@@ -56,3 +56,9 @@ app.*.map.json
 *.keystore
 *.p12
 *.mobileprovision
+
+# Firebase Emulator Suite output
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
