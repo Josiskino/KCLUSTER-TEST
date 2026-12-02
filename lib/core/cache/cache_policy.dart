@@ -1,0 +1,1 @@
+enum CachePolicy { cacheFirst, refresh }
