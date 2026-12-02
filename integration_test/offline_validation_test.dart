@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kcluster/config/firebase/firebase_config.dart';
 import 'package:kcluster/data/datasources/remote/firebase/intervention_firebase_data_source.dart';
+import 'package:kcluster/data/datasources/remote/firebase/session_firebase_data_source.dart';
 import 'package:kcluster/data/repositories/intervention_repository_impl.dart';
+import 'package:kcluster/data/repositories/session_repository_impl.dart';
 import 'package:kcluster/domain/entities/interventions/intervention.dart';
 
 const _timeout = Duration(seconds: 25);
@@ -41,7 +43,7 @@ void main() {
       );
     });
 
-    final technician = await _connect(config, 'technician', host);
+    final technician = await _connect(config, null, host);
     final manager = await _connect(config, 'manager', host);
     expect(technician.uid, isNot(manager.uid));
 
@@ -79,13 +81,16 @@ Future<
     InterventionRepositoryImpl repository,
   })
 >
-_connect(FirebaseConfig config, String name, String host) async {
+_connect(FirebaseConfig config, String? name, String host) async {
   final app = await Firebase.initializeApp(name: name, options: config.options);
-  addTearDown(app.delete);
+  if (name != null) addTearDown(app.delete);
   final auth = FirebaseAuth.instanceFor(app: app);
   await auth.useAuthEmulator(host, 9099, automaticHostMapping: false);
-  final credential = await auth.signInAnonymously().timeout(_timeout);
-  final uid = credential.user!.uid;
+  final sessions = SessionRepositoryImpl(SessionFirebaseDataSource(auth));
+  final session = await sessions.restoreOrCreate().timeout(_timeout);
+  expect(session.isAnonymous, isTrue);
+  expect((await sessions.restoreOrCreate().timeout(_timeout)).uid, session.uid);
+  final uid = session.uid;
   final firestore = FirebaseFirestore.instanceFor(app: app)
     ..useFirestoreEmulator(host, 8080, automaticHostMapping: false);
   return (
