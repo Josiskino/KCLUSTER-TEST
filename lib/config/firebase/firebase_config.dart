@@ -1,26 +1,39 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../flavors.dart';
+import 'hosted_firebase_options.dart';
+
 final class FirebaseConfig {
   const FirebaseConfig._({required this.options, this.emulatorHost});
 
   final FirebaseOptions options;
   final String? emulatorHost;
 
-  factory FirebaseConfig.forBuild() => FirebaseConfig.fromEnvironment(const {
-    'FIREBASE_USE_EMULATOR': String.fromEnvironment('FIREBASE_USE_EMULATOR'),
-    'FIREBASE_EMULATOR_HOST': String.fromEnvironment('FIREBASE_EMULATOR_HOST'),
-    'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),
-    'FIREBASE_API_KEY': String.fromEnvironment('FIREBASE_API_KEY'),
-    'FIREBASE_APP_ID': String.fromEnvironment('FIREBASE_APP_ID'),
-    'FIREBASE_MESSAGING_SENDER_ID': String.fromEnvironment(
-      'FIREBASE_MESSAGING_SENDER_ID',
-    ),
-  }, platform: defaultTargetPlatform);
+  factory FirebaseConfig.forBuild({Flavor flavor = Flavor.production}) =>
+      FirebaseConfig.fromEnvironment(
+        const {
+          'FIREBASE_USE_EMULATOR': String.fromEnvironment(
+            'FIREBASE_USE_EMULATOR',
+          ),
+          'FIREBASE_EMULATOR_HOST': String.fromEnvironment(
+            'FIREBASE_EMULATOR_HOST',
+          ),
+          'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),
+          'FIREBASE_API_KEY': String.fromEnvironment('FIREBASE_API_KEY'),
+          'FIREBASE_APP_ID': String.fromEnvironment('FIREBASE_APP_ID'),
+          'FIREBASE_MESSAGING_SENDER_ID': String.fromEnvironment(
+            'FIREBASE_MESSAGING_SENDER_ID',
+          ),
+        },
+        platform: defaultTargetPlatform,
+        flavor: flavor,
+      );
 
   factory FirebaseConfig.fromEnvironment(
     Map<String, String> environment, {
     required TargetPlatform platform,
+    Flavor flavor = Flavor.production,
   }) {
     if (environment['FIREBASE_USE_EMULATOR'] == 'true') {
       final host = environment['FIREBASE_EMULATOR_HOST']?.trim();
@@ -35,6 +48,20 @@ final class FirebaseConfig {
           messagingSenderId: '1234567890',
           projectId: 'demo-kcluster',
         ),
+      );
+    }
+
+    const overrideKeys = [
+      'FIREBASE_API_KEY',
+      'FIREBASE_APP_ID',
+      'FIREBASE_MESSAGING_SENDER_ID',
+      'FIREBASE_PROJECT_ID',
+    ];
+    if (overrideKeys.every(
+      (key) => environment[key]?.trim().isNotEmpty != true,
+    )) {
+      return FirebaseConfig._(
+        options: HostedFirebaseOptions.forPlatform(platform, flavor),
       );
     }
 

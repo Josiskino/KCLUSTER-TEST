@@ -48,7 +48,7 @@ final class FirebaseConfigProvider
   }
 }
 
-String _$firebaseConfigHash() => r'5ba637fe767f9ef6fdd2857e564dda69d5cfd746';
+String _$firebaseConfigHash() => r'140ef65aadcef7d0c7f8d0da3b9a9d1d22eabc5f';
 
 @ProviderFor(firebaseApp)
 final firebaseAppProvider = FirebaseAppProvider._();

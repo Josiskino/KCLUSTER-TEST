@@ -8,16 +8,26 @@ import 'package:kcluster/config/router/app_router.dart';
 import 'package:kcluster/core/platform/app_platform.dart';
 import 'package:kcluster/core/platform/platform_ui_provider.dart';
 import 'package:kcluster/core/providers/config/flavor_provider.dart';
+import 'package:kcluster/core/providers/interventions/intervention_providers.dart';
 import 'package:kcluster/core/providers/preferences/shared_preferences_provider.dart';
+import 'package:kcluster/domain/entities/interventions/intervention.dart';
 import 'package:kcluster/flavors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  final emptyFeed = interventionFeedProvider.overrideWith(
+    (ref) =>
+        Stream.value(const InterventionFeed(items: [], isFromCache: false)),
+  );
+
   for (final platform in [AppPlatform.android, AppPlatform.ios]) {
     testWidgets('opens the home route on ${platform.name}', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [appPlatformProvider.overrideWithValue(platform)],
+          overrides: [
+            emptyFeed,
+            appPlatformProvider.overrideWithValue(platform),
+          ],
           child: const KclusterApp(),
         ),
       );
@@ -32,7 +42,9 @@ void main() {
   }
 
   testWidgets('shows a fallback for an unknown route', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: KclusterApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [emptyFeed], child: const KclusterApp()),
+    );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(KclusterApp));
     final container = ProviderScope.containerOf(context);
@@ -47,7 +59,13 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'test_value': 'ready'});
-    await tester.pumpWidget(await createApp(Flavor.development));
+    final scopedApp = await createApp(Flavor.development) as ProviderScope;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...scopedApp.overrides, emptyFeed],
+        child: scopedApp.child,
+      ),
+    );
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(KclusterApp));

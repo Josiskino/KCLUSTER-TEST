@@ -7,6 +7,7 @@ Flutter field operations app for Android and iOS. The SDK version is pinned in `
 ```sh
 fvm install
 fvm flutter pub get
+fvm flutter run --flavor development -t lib/main_development.dart
 ```
 
 The default build flavor is production. Each flavor has a dedicated Android variant, iOS scheme, and Dart entry point. The default Dart entry point also uses the flavor selected by Flutter. VS Code exposes the three launch configurations.
@@ -16,6 +17,16 @@ The default build flavor is production. Each flavor has a dedicated Android vari
 | Development | `lib/main_development.dart` | `com.josiskino.kcluster.dev` |
 | Staging | `lib/main_staging.dart` | `com.josiskino.kcluster.stg` |
 | Production | `lib/main_production.dart` | `com.josiskino.kcluster` |
+
+### Hosted Firebase demo
+
+Android and iOS connect to the hosted Firebase project `kcluster-f460f` by default. All three flavors have their own app registrations and share the sample interventions in Firestore. The first connected launch creates an anonymous Firebase session. Use two installs to compare the technician and manager views against the same backend.
+
+Firebase Auth and Firestore rules are configured in this repository. To redeploy them to the hosted demo, use Firebase CLI 15.38.0 or a later version that supports Authentication deployment.
+
+```sh
+npx --yes firebase-tools@15.38.0 deploy --only auth,firestore:rules --project kcluster-f460f
+```
 
 ### Local Firebase demo
 
@@ -41,9 +52,9 @@ The first connected launch creates an anonymous Firebase session. Development an
 
 The role switch controls the demo interface. The rules grant anonymous users limited access inside the demo workspace. A remote dashboard sees completed writes after they reach Firestore. Its pending and failed indicators describe writes on the current device. The map uses OpenStreetMap tiles.
 
-### Hosted Firebase configuration
+### Override the hosted Firebase project
 
-Create a dedicated Firebase project for the demo, register each application ID you intend to run, enable anonymous Authentication, and deploy the supplied Firestore rules. Supply the registered app's public Firebase options with `--dart-define-from-file` or individual Dart defines.
+To connect a build to a different Firebase project, register its application ID, enable anonymous Authentication and deploy the Firestore rules. Supply all four public options together using `--dart-define-from-file` or individual Dart defines.
 
 | Key | Value |
 | --- | --- |

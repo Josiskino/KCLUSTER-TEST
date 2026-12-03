@@ -1,8 +1,42 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kcluster/config/firebase/firebase_config.dart';
+import 'package:kcluster/flavors.dart';
 
 void main() {
+  test(
+    'selects a separate hosted registration for each platform and flavor',
+    () {
+      final appIds = <String>{};
+      for (final flavor in Flavor.values) {
+        for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+          final config = FirebaseConfig.fromEnvironment(
+            const {},
+            platform: platform,
+            flavor: flavor,
+          );
+          expect(config.options.projectId, 'kcluster-f460f');
+          expect(config.emulatorHost, isNull);
+          expect(
+            config.options.appId,
+            contains(
+              platform == TargetPlatform.android ? ':android:' : ':ios:',
+            ),
+          );
+          if (platform == TargetPlatform.iOS) {
+            final suffix = switch (flavor) {
+              Flavor.development => '.dev',
+              Flavor.staging => '.stg',
+              Flavor.production => '',
+            };
+            expect(config.options.iosBundleId, 'com.josiskino.kcluster$suffix');
+          }
+          expect(appIds.add(config.options.appId), isTrue);
+        }
+      }
+    },
+  );
+
   test('uses the isolated emulator project and Android loopback bridge', () {
     final config = FirebaseConfig.fromEnvironment(const {
       'FIREBASE_USE_EMULATOR': 'true',

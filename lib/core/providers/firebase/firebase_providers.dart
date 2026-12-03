@@ -8,11 +8,13 @@ import '../../../data/datasources/remote/firebase/session_firebase_data_source.d
 import '../../../data/repositories/session_repository_impl.dart';
 import '../../../domain/entities/session/app_session.dart';
 import '../../../domain/repositories/session/session_repository.dart';
+import '../config/flavor_provider.dart';
 
 part 'firebase_providers.g.dart';
 
 @Riverpod(keepAlive: true)
-FirebaseConfig firebaseConfig(Ref ref) => FirebaseConfig.forBuild();
+FirebaseConfig firebaseConfig(Ref ref) =>
+    FirebaseConfig.forBuild(flavor: ref.watch(flavorConfigProvider).flavor);
 
 @Riverpod(keepAlive: true)
 Future<FirebaseApp> firebaseApp(Ref ref) {
