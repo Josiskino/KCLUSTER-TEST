@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../presentation/widgets/common/android_bottom_tab_bar.dart';
 import '../../../presentation/widgets/common/android_segmented_tabs.dart';
+import '../../../presentation/widgets/common/platform_page_title.dart';
 import '../platform_ui.dart';
 
 final class MaterialPlatformUi implements PlatformUi {
@@ -26,7 +27,7 @@ final class MaterialShell implements PlatformShell {
     required Widget body,
     PlatformNavigation? navigation,
   }) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: PlatformPageTitle(title)),
     body: body,
     bottomNavigationBar: navigation == null
         ? null

@@ -1,6 +1,7 @@
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/cupertino.dart';
 
+import '../../../presentation/widgets/common/platform_page_title.dart';
 import '../platform_ui.dart';
 
 final class CupertinoPlatformUi implements PlatformUi {
@@ -31,7 +32,13 @@ final class CupertinoShell implements PlatformShell {
   }) {
     if (PlatformInfo.isIOS26OrHigher()) {
       return AdaptiveScaffold(
-        appBar: AdaptiveAppBar(title: title, useNativeToolbar: true),
+        appBar: AdaptiveAppBar(
+          useNativeToolbar: true,
+          titleWidget: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 64),
+            child: PlatformPageTitle(title),
+          ),
+        ),
         minimizeBehavior: TabBarMinimizeBehavior.never,
         body: navigation == null
             ? body
@@ -59,7 +66,7 @@ final class CupertinoShell implements PlatformShell {
     }
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(middle: Text(title)),
+      navigationBar: CupertinoNavigationBar(middle: PlatformPageTitle(title)),
       child: navigation == null
           ? body
           : Column(

@@ -10,7 +10,7 @@ abstract final class KclusterTheme {
       cardColor: AppColors.lightCard,
       appBarTheme: const AppBarThemeData(
         backgroundColor: AppColors.lightCard,
-        foregroundColor: AppColors.primary,
+        foregroundColor: Colors.black,
         scrolledUnderElevation: 0,
       ),
       colorScheme: const ColorScheme.light(

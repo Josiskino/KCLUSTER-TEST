@@ -41,6 +41,42 @@ void main() {
       expect(find.text('KCLUSTER'), findsOneWidget);
     });
 
+    testWidgets('adapts the app bar title on ${platform.name}', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(
+        tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            emptyFeed,
+            appPlatformProvider.overrideWithValue(platform),
+          ],
+          child: const KclusterApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final title = find.text('KCLUSTER');
+      TextStyle? titleStyle() => tester.widget<Text>(title).style;
+      expect(titleStyle()?.color, Colors.black);
+      expect(titleStyle()?.fontFamily, 'Bricolage Grotesque');
+      expect(titleStyle()?.fontSize, 16);
+
+      tester.view.physicalSize = const Size(600, 640);
+      await tester.pumpAndSettle();
+      expect(titleStyle()?.fontSize, 17);
+
+      tester.binding.platformDispatcher.platformBrightnessTestValue =
+          Brightness.dark;
+      await tester.pumpAndSettle();
+      expect(titleStyle()?.color, Colors.white);
+    });
+
     testWidgets(
       'keeps workspace navigation in the bottom bar on ${platform.name}',
       (tester) async {
