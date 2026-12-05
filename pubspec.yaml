@@ -46,3 +46,8 @@ flutter:
   default-flavor: production
   assets:
     - config/env/
+    - assets/fonts/BricolageGrotesque-OFL.txt
+  fonts:
+    - family: Bricolage Grotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
