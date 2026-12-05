@@ -4,13 +4,17 @@ import 'package:kcluster/app.dart';
 import 'package:kcluster/core/platform/app_platform.dart';
 import 'package:kcluster/core/platform/platform_ui_provider.dart';
 import 'package:kcluster/core/providers/interventions/intervention_providers.dart';
+import 'package:kcluster/core/providers/preferences/shared_preferences_provider.dart';
 import 'package:kcluster/domain/entities/interventions/intervention.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   for (final platform in [AppPlatform.android, AppPlatform.ios]) {
     testWidgets('opens interventions and manager metrics on ${platform.name}', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
       final feed = InterventionFeed(
         isFromCache: false,
         items: [
@@ -37,6 +41,7 @@ void main() {
           overrides: [
             appPlatformProvider.overrideWithValue(platform),
             interventionFeedProvider.overrideWith((ref) => Stream.value(feed)),
+            sharedPreferencesProvider.overrideWithValue(preferences),
           ],
           child: const KclusterApp(),
         ),

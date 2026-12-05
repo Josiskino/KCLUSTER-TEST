@@ -16,6 +16,12 @@ import 'package:kcluster/presentation/widgets/common/android_bottom_tab_bar.dart
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late SharedPreferences preferences;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+  });
+
   final emptyFeed = interventionFeedProvider.overrideWith(
     (ref) =>
         Stream.value(const InterventionFeed(items: [], isFromCache: false)),
@@ -27,6 +33,7 @@ void main() {
         ProviderScope(
           overrides: [
             emptyFeed,
+            sharedPreferencesProvider.overrideWithValue(preferences),
             appPlatformProvider.overrideWithValue(platform),
           ],
           child: const KclusterApp(),
@@ -54,6 +61,7 @@ void main() {
         ProviderScope(
           overrides: [
             emptyFeed,
+            sharedPreferencesProvider.overrideWithValue(preferences),
             appPlatformProvider.overrideWithValue(platform),
           ],
           child: const KclusterApp(),
@@ -84,6 +92,7 @@ void main() {
           ProviderScope(
             overrides: [
               emptyFeed,
+              sharedPreferencesProvider.overrideWithValue(preferences),
               appPlatformProvider.overrideWithValue(platform),
             ],
             child: const KclusterApp(),
@@ -134,7 +143,13 @@ void main() {
 
   testWidgets('shows a fallback for an unknown route', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(overrides: [emptyFeed], child: const KclusterApp()),
+      ProviderScope(
+        overrides: [
+          emptyFeed,
+          sharedPreferencesProvider.overrideWithValue(preferences),
+        ],
+        child: const KclusterApp(),
+      ),
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(KclusterApp));
