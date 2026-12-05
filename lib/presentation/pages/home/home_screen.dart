@@ -27,7 +27,7 @@ final class HomeScreen extends ConsumerWidget {
     final controller = ref.read(workspaceViewModelProvider.notifier);
     final feed = ref.watch(interventionViewModelProvider);
     final isManager = workspace.role == WorkspaceRole.manager;
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
     return PlatformPage(
       title: title,
@@ -58,7 +58,7 @@ final class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: Material(
-        color: colors.surfaceContainerLowest,
+        color: theme.scaffoldBackgroundColor,
         child: SafeArea(
           child: Column(
             children: [
@@ -81,7 +81,7 @@ final class HomeScreen extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 'Showing cached interventions',
-                                style: Theme.of(context).textTheme.labelMedium,
+                                style: theme.textTheme.labelMedium,
                               ),
                             ),
                           ],

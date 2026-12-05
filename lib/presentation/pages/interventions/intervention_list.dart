@@ -28,7 +28,7 @@ final class InterventionList extends StatelessWidget {
 
         final intervention = items[index - 1];
         return Card(
-          color: theme.colorScheme.surface,
+          color: theme.cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: theme.colorScheme.outlineVariant),

@@ -21,7 +21,7 @@ final class InterventionDetailsScreen extends ConsumerWidget {
     return PlatformPage(
       title: 'Intervention',
       body: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: feed.when(
             loading: () => const Center(child: CircularProgressIndicator()),
