@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapTab => 'Map';
 
   @override
+  String get mapAttribution => '© OpenStreetMap contributors';
+
+  @override
   String get overviewTab => 'Overview';
 
   @override

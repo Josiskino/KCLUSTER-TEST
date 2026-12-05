@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../domain/entities/interventions/intervention.dart';
 import '../../viewmodels/interventions/intervention_view_model.dart';
 import '../../viewmodels/workspace/workspace_view_model.dart';
@@ -17,26 +18,27 @@ final class InterventionDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(interventionViewModelProvider);
     final role = ref.watch(workspaceViewModelProvider).role;
+    final l10n = AppLocalizations.of(context);
 
     return PlatformPage(
-      title: 'Intervention',
+      title: l10n.intervention,
       body: Material(
         color: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: feed.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => const OperationsMessage(
-              heading: 'Intervention unavailable',
-              message: 'Return to the workspace and try again.',
+            error: (_, _) => OperationsMessage(
+              heading: l10n.interventionUnavailable,
+              message: l10n.returnToWorkspace,
             ),
             data: (feed) {
               final item = feed.items
                   .where((item) => item.id == id)
                   .firstOrNull;
               if (item == null) {
-                return const OperationsMessage(
-                  heading: 'Intervention not found',
-                  message: 'This intervention is unavailable in the workspace.',
+                return OperationsMessage(
+                  heading: l10n.interventionNotFound,
+                  message: l10n.interventionMissingFromWorkspace,
                 );
               }
               return _InterventionDetails(
@@ -72,6 +74,7 @@ final class _InterventionDetails extends StatelessWidget {
     final failed = item.sync == InterventionSync.failed;
     final scheduled = item.scheduledAt.toLocal();
     final localizations = MaterialLocalizations.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -92,18 +95,18 @@ final class _InterventionDetails extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Site', style: theme.textTheme.titleMedium),
+              Text(l10n.site, style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(item.address),
               const SizedBox(height: 14),
-              Text('Scheduled', style: theme.textTheme.titleMedium),
+              Text(l10n.scheduledDate, style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(
                 '${localizations.formatFullDate(scheduled)} · '
                 '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(scheduled))}',
               ),
               const SizedBox(height: 14),
-              Text('Instructions', style: theme.textTheme.titleMedium),
+              Text(l10n.instructions, style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(item.description),
             ],
@@ -112,9 +115,7 @@ final class _InterventionDetails extends StatelessWidget {
         if (pending || failed) ...[
           const SizedBox(height: 14),
           Text(
-            pending
-                ? 'Validation is queued and will sync when the connection returns.'
-                : 'The validation did not sync. Try sending it again.',
+            pending ? l10n.queuedValidation : l10n.failedValidation,
             style: theme.textTheme.bodyMedium,
           ),
         ],
@@ -123,7 +124,9 @@ final class _InterventionDetails extends StatelessWidget {
           FilledButton.icon(
             onPressed: onValidate,
             icon: const Icon(Icons.check),
-            label: Text(failed ? 'Retry validation' : 'Validate intervention'),
+            label: Text(
+              failed ? l10n.retryValidation : l10n.validateIntervention,
+            ),
           ),
         ],
       ],

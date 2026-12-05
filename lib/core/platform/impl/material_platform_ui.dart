@@ -26,8 +26,19 @@ final class MaterialShell implements PlatformShell {
     required String title,
     required Widget body,
     PlatformNavigation? navigation,
+    PlatformPageAction? action,
   }) => Scaffold(
-    appBar: AppBar(title: PlatformPageTitle(title)),
+    appBar: AppBar(
+      title: PlatformPageTitle(title),
+      actions: [
+        if (action != null)
+          IconButton(
+            tooltip: action.label,
+            icon: Icon(action.icon),
+            onPressed: action.onPressed,
+          ),
+      ],
+    ),
     body: body,
     bottomNavigationBar: navigation == null
         ? null

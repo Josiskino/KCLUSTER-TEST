@@ -8,6 +8,7 @@
   "manager": "Manager",
   "listTab": "List",
   "mapTab": "Map",
+  "mapAttribution": "© OpenStreetMap contributors",
   "overviewTab": "Overview",
   "interventions": "Interventions",
   "intervention": "Intervention",

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../domain/entities/interventions/intervention.dart';
 import '../../../domain/entities/interventions/intervention_metrics.dart';
 import '../../widgets/interventions/intervention_badges.dart';
@@ -15,11 +17,12 @@ final class ManagerDashboard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final completion = metrics.completionRatio;
+    final l10n = AppLocalizations.of(context);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        Text('Operations overview', style: theme.textTheme.headlineSmall),
+        Text(l10n.operationsOverview, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 14),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -32,12 +35,13 @@ final class ManagerDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Confirmed completion',
+                  l10n.confirmedCompletion,
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${(completion * 100).round()}%',
+                  NumberFormat.percentPattern(l10n.localeName)
+                      .format(completion),
                   style: theme.textTheme.displaySmall?.copyWith(
                     color: colors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -48,11 +52,14 @@ final class ManagerDashboard extends StatelessWidget {
                   value: completion,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(8),
-                  semanticsLabel: 'Confirmed completion',
+                  semanticsLabel: l10n.confirmedCompletion,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${metrics.confirmedCompleted} of ${metrics.total} interventions confirmed',
+                  l10n.confirmedInterventions(
+                    metrics.confirmedCompleted,
+                    metrics.total,
+                  ),
                 ),
               ],
             ),
@@ -64,7 +71,7 @@ final class ManagerDashboard extends StatelessWidget {
           children: [
             Expanded(
               child: _SyncMetric(
-                label: 'Pending sync',
+                label: l10n.pendingSync,
                 count: metrics.pendingCount,
                 icon: Icons.cloud_upload_outlined,
               ),
@@ -72,7 +79,7 @@ final class ManagerDashboard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _SyncMetric(
-                label: 'Sync errors',
+                label: l10n.syncErrors,
                 count: metrics.failedCount,
                 icon: Icons.error_outline,
               ),
@@ -80,16 +87,13 @@ final class ManagerDashboard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          'Sync indicators reflect this device.',
-          style: theme.textTheme.bodySmall,
-        ),
+        Text(l10n.deviceSyncIndicators, style: theme.textTheme.bodySmall),
         const SizedBox(height: 14),
         OperationsPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Status breakdown', style: theme.textTheme.titleMedium),
+              Text(l10n.statusBreakdown, style: theme.textTheme.titleMedium),
               for (final status in InterventionStatus.values)
                 _StatusProgress(
                   status: status,
@@ -118,13 +122,17 @@ final class _SyncMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return OperationsPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 20, color: theme.colorScheme.primary),
           const SizedBox(height: 6),
-          Text('$count', style: theme.textTheme.headlineSmall),
+          Text(
+            NumberFormat.decimalPattern(l10n.localeName).format(count),
+            style: theme.textTheme.headlineSmall,
+          ),
           Text(label, style: theme.textTheme.labelLarge),
         ],
       ),
@@ -145,7 +153,8 @@ final class _StatusProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = interventionStatusLabel(status);
+    final l10n = AppLocalizations.of(context);
+    final label = interventionStatusLabel(l10n, status);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
@@ -154,7 +163,7 @@ final class _StatusProgress extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(label)),
-              Text('$count'),
+              Text(NumberFormat.decimalPattern(l10n.localeName).format(count)),
             ],
           ),
           const SizedBox(height: 5),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../config/router/app_routes.dart';
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../domain/entities/interventions/intervention.dart';
 import '../../widgets/interventions/intervention_badges.dart';
 
@@ -13,6 +14,7 @@ final class InterventionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return ListView.separated(
       key: const PageStorageKey('technician-interventions'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -22,7 +24,10 @@ final class InterventionList extends StatelessWidget {
         if (index == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('Interventions', style: theme.textTheme.headlineSmall),
+            child: Text(
+              l10n.interventions,
+              style: theme.textTheme.headlineSmall,
+            ),
           );
         }
 

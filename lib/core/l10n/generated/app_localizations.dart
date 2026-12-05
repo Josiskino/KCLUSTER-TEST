@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get mapTab;
 
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get mapAttribution;
+
   /// No description provided for @overviewTab.
   ///
   /// In en, this message translates to:

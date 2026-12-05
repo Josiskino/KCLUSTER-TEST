@@ -8,6 +8,7 @@
   "manager": "Responsable",
   "listTab": "Liste",
   "mapTab": "Carte",
+  "mapAttribution": "© Contributeurs d’OpenStreetMap",
   "overviewTab": "Synthèse",
   "interventions": "Interventions",
   "intervention": "Intervention",
@@ -38,7 +39,7 @@
   "validateIntervention": "Valider l’intervention",
   "operationsOverview": "Synthèse des opérations",
   "confirmedCompletion": "Taux de réalisation confirmé",
-  "confirmedInterventions": "{total, plural, =0{Aucune intervention} =1{{confirmed} intervention confirmée sur {total}} other{{confirmed} interventions confirmées sur {total}}}",
+  "confirmedInterventions": "{total, plural, =0{Aucune intervention} other{{confirmed, plural, =0{Aucune intervention confirmée sur {total}} =1{{confirmed} intervention confirmée sur {total}} other{{confirmed} interventions confirmées sur {total}}}}}",
   "deviceSyncIndicators": "Les indicateurs de synchronisation concernent cet appareil.",
   "statusBreakdown": "Répartition par statut",
   "pageNotFound": "Page introuvable"

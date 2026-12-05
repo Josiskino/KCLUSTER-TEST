@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../config/router/app_routes.dart';
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../domain/entities/interventions/intervention.dart';
 import '../../widgets/interventions/intervention_badges.dart';
 
@@ -76,7 +77,7 @@ final class InterventionMap extends StatelessWidget {
               ],
             ),
             SimpleAttributionLayer.singleLink(
-              text: '© OpenStreetMap contributors',
+              text: AppLocalizations.of(context).mapAttribution,
             ),
           ],
         ),

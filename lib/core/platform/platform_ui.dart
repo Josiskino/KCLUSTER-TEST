@@ -1,5 +1,19 @@
 import 'package:flutter/widgets.dart';
 
+final class PlatformPageAction {
+  const PlatformPageAction({
+    required this.label,
+    required this.icon,
+    required this.sfSymbol,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final String sfSymbol;
+  final VoidCallback onPressed;
+}
+
 final class PlatformDestination {
   const PlatformDestination({
     required this.label,
@@ -33,6 +47,7 @@ abstract interface class PlatformShell {
     required String title,
     required Widget body,
     PlatformNavigation? navigation,
+    PlatformPageAction? action,
   });
 }
 

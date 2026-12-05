@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kcluster/app.dart';
 import 'package:kcluster/bootstrap.dart';
 import 'package:kcluster/config/router/app_router.dart';
+import 'package:kcluster/core/l10n/generated/app_localizations_en.dart';
+import 'package:kcluster/core/l10n/generated/app_localizations_fr.dart';
 import 'package:kcluster/core/platform/app_platform.dart';
 import 'package:kcluster/core/platform/platform_ui_provider.dart';
 import 'package:kcluster/core/providers/config/flavor_provider.dart';
@@ -84,6 +86,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(titleStyle()?.color, Colors.white);
     });
+
+    testWidgets(
+      'follows the system locale and restores language on ${platform.name}',
+      (tester) async {
+        tester.binding.platformDispatcher.localesTestValue = const [
+          Locale('fr', 'TG'),
+        ];
+        addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+        final french = AppLocalizationsFr();
+        final english = AppLocalizationsEn();
+
+        Widget app() => ProviderScope(
+          overrides: [
+            emptyFeed,
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            appPlatformProvider.overrideWithValue(platform),
+          ],
+          child: const KclusterApp(),
+        );
+
+        Future<void> chooseLanguage(String tooltip, String language) async {
+          await tester.tap(find.byTooltip(tooltip));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(language));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.pumpWidget(app());
+        await tester.pumpAndSettle();
+        expect(find.text(french.technician), findsOneWidget);
+        expect(find.text(french.mapTab), findsOneWidget);
+
+        await chooseLanguage(french.language, french.languageEnglish);
+        expect(find.text(english.technician), findsOneWidget);
+        expect(find.text(english.mapTab), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await preferences.reload();
+        await tester.pumpWidget(app());
+        await tester.pumpAndSettle();
+        expect(find.text(english.technician), findsOneWidget);
+
+        await chooseLanguage(english.language, english.languageFrench);
+        await tester.tap(find.text(french.manager));
+        await tester.pumpAndSettle();
+        expect(find.text(french.operationsOverview), findsOneWidget);
+        expect(find.text(french.statusBreakdown), findsOneWidget);
+        expect(find.text(french.confirmedInterventions(0, 0)), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'keeps workspace navigation in the bottom bar on ${platform.name}',

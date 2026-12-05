@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/platform/platform_ui_provider.dart';
 import '../../presentation/app_entry.dart';
 import '../../presentation/pages/interventions/intervention_details_screen.dart';
@@ -29,7 +30,7 @@ GoRouter appRouter(Ref ref) {
       ),
     ],
     errorBuilder: (context, state) =>
-        const PlatformPage(title: 'Page not found'),
+        PlatformPage(title: AppLocalizations.of(context).pageNotFound),
   );
   ref.onDispose(router.dispose);
   return router;

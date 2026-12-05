@@ -34,6 +34,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapTab => 'Carte';
 
   @override
+  String get mapAttribution => '© Contributeurs d’OpenStreetMap';
+
+  @override
   String get overviewTab => 'Synthèse';
 
   @override
@@ -142,13 +145,19 @@ class AppLocalizationsFr extends AppLocalizations {
     final String totalString = totalNumberFormat.format(total);
 
     String _temp0 = intl.Intl.pluralLogic(
-      total,
+      confirmed,
       locale: localeName,
       other: '$confirmedString interventions confirmées sur $totalString',
       one: '$confirmedString intervention confirmée sur $totalString',
+      zero: 'Aucune intervention confirmée sur $totalString',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$_temp0',
       zero: 'Aucune intervention',
     );
-    return '$_temp0';
+    return '$_temp1';
   }
 
   @override

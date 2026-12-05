@@ -9,16 +9,23 @@ final class PlatformPage extends ConsumerWidget {
     required this.title,
     this.body = const SizedBox.shrink(),
     this.navigation,
+    this.action,
     super.key,
   });
 
   final String title;
   final Widget body;
   final PlatformNavigation? navigation;
+  final PlatformPageAction? action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref
       .watch(platformUiProvider)
       .shell
-      .buildPage(title: title, body: body, navigation: navigation);
+      .buildPage(
+        title: title,
+        body: body,
+        navigation: navigation,
+        action: action,
+      );
 }

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../domain/entities/interventions/intervention.dart';
 
-String interventionStatusLabel(InterventionStatus status) => switch (status) {
-  InterventionStatus.scheduled => 'Scheduled',
-  InterventionStatus.inProgress => 'In progress',
-  InterventionStatus.completed => 'Completed',
+String interventionStatusLabel(
+  AppLocalizations l10n,
+  InterventionStatus status,
+) => switch (status) {
+  InterventionStatus.scheduled => l10n.statusScheduled,
+  InterventionStatus.inProgress => l10n.statusInProgress,
+  InterventionStatus.completed => l10n.statusCompleted,
 };
 
 Color interventionStatusColor(BuildContext context, InterventionStatus status) {
@@ -27,7 +31,7 @@ final class InterventionStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Badge(
-    label: interventionStatusLabel(status),
+    label: interventionStatusLabel(AppLocalizations.of(context), status),
     color: interventionStatusColor(context, status),
   );
 }
@@ -40,15 +44,16 @@ final class InterventionSyncBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return switch (sync) {
       InterventionSync.synced => const SizedBox.shrink(),
       InterventionSync.pending => _Badge(
-        label: 'Pending sync',
+        label: l10n.pendingSync,
         color: colors.primary,
         icon: Icons.cloud_upload_outlined,
       ),
       InterventionSync.failed => _Badge(
-        label: 'Sync failed',
+        label: l10n.syncFailed,
         color: colors.error,
         icon: Icons.error_outline,
       ),
@@ -77,10 +82,12 @@ final class _Badge extends StatelessWidget {
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 5),
         ],
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(color: color),
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: color),
+          ),
         ),
       ],
     ),
