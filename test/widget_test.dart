@@ -39,6 +39,42 @@ void main() {
       expect(find.byType(scaffold), findsOneWidget);
       expect(find.text('KCLUSTER'), findsOneWidget);
     });
+
+    testWidgets(
+      'keeps workspace navigation in the bottom bar on ${platform.name}',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              emptyFeed,
+              appPlatformProvider.overrideWithValue(platform),
+            ],
+            child: const KclusterApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final tabBar = find.byType(
+          platform == AppPlatform.ios ? CupertinoTabBar : NavigationBar,
+        );
+        expect(tabBar, findsOneWidget);
+        Finder tab(String label) =>
+            find.descendant(of: tabBar, matching: find.text(label));
+
+        expect(tab('List'), findsOneWidget);
+        await tester.tap(tab('Map'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Manager'));
+        await tester.pumpAndSettle();
+        expect(tab('Overview'), findsOneWidget);
+        expect(find.text('Status breakdown'), findsOneWidget);
+
+        await tester.tap(tab('Map'));
+        await tester.pumpAndSettle();
+        expect(find.text('No interventions yet'), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('shows a fallback for an unknown route', (tester) async {

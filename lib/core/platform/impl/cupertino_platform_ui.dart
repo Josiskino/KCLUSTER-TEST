@@ -10,24 +10,116 @@ final class CupertinoPlatformUi implements PlatformUi {
   PlatformShell get shell => const CupertinoShell();
 
   @override
+  PlatformControls get controls => const CupertinoControls();
+
+  @override
   PlatformMotion get motion => const CupertinoMotion();
 }
 
 final class CupertinoShell implements PlatformShell {
   const CupertinoShell();
 
+  // The UIKit tab bar overlays the body. SafeArea already accounts for the
+  // home indicator, so reserve the remaining space for the tab controls.
+  static const _nativeTabBarContentHeight = 58.0;
+
   @override
-  Widget buildPage({required String title, required Widget body}) {
+  Widget buildPage({
+    required String title,
+    required Widget body,
+    PlatformNavigation? navigation,
+  }) {
     if (PlatformInfo.isIOS26OrHigher()) {
       return AdaptiveScaffold(
         appBar: AdaptiveAppBar(title: title, useNativeToolbar: true),
-        body: body,
+        minimizeBehavior: TabBarMinimizeBehavior.never,
+        body: navigation == null
+            ? body
+            : Padding(
+                padding: const EdgeInsets.only(
+                  bottom: _nativeTabBarContentHeight,
+                ),
+                child: body,
+              ),
+        bottomNavigationBar: navigation == null
+            ? null
+            : AdaptiveBottomNavigationBar(
+                useNativeBottomBar: true,
+                selectedIndex: navigation.selectedIndex,
+                onTap: navigation.onSelected,
+                items: [
+                  for (final destination in navigation.destinations)
+                    AdaptiveNavigationDestination(
+                      icon: destination.sfSymbol,
+                      label: destination.label,
+                    ),
+                ],
+              ),
       );
     }
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(middle: Text(title)),
-      child: body,
+      child: navigation == null
+          ? body
+          : Column(
+              children: [
+                Expanded(
+                  child: Builder(
+                    builder: (context) => MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: true,
+                      child: body,
+                    ),
+                  ),
+                ),
+                CupertinoTabBar(
+                  currentIndex: navigation.selectedIndex,
+                  onTap: navigation.onSelected,
+                  items: [
+                    for (final destination in navigation.destinations)
+                      BottomNavigationBarItem(
+                        icon: Icon(destination.cupertinoIcon),
+                        label: destination.label,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+final class CupertinoControls implements PlatformControls {
+  const CupertinoControls();
+
+  @override
+  Widget segmentedControl({
+    required List<String> labels,
+    required int selectedIndex,
+    required ValueChanged<int> onSelected,
+  }) {
+    if (PlatformInfo.isIOS26OrHigher()) {
+      return AdaptiveSegmentedControl(
+        labels: labels,
+        selectedIndex: selectedIndex,
+        onValueChanged: onSelected,
+        height: 44,
+      );
+    }
+
+    return CupertinoSlidingSegmentedControl<int>(
+      groupValue: selectedIndex,
+      children: {
+        for (final (index, label) in labels.indexed)
+          index: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(label),
+          ),
+      },
+      onValueChanged: (index) {
+        if (index != null) onSelected(index);
+      },
     );
   }
 }

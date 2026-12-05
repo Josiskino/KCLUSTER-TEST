@@ -1,6 +1,8 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/platform/platform_ui.dart';
 import '../../../core/providers/firebase/firebase_providers.dart';
 import '../../../core/providers/interventions/intervention_providers.dart';
 import '../../../domain/entities/interventions/intervention.dart';
@@ -12,6 +14,7 @@ import '../../widgets/interventions/operations_panel.dart';
 import '../interventions/intervention_list.dart';
 import '../interventions/intervention_map.dart';
 import '../manager/manager_dashboard.dart';
+import 'widgets/workspace_role_selector.dart';
 
 final class HomeScreen extends ConsumerWidget {
   const HomeScreen({required this.title, super.key});
@@ -28,6 +31,32 @@ final class HomeScreen extends ConsumerWidget {
 
     return PlatformPage(
       title: title,
+      navigation: PlatformNavigation(
+        selectedIndex: workspace.showMap ? 1 : 0,
+        onSelected: (index) => controller.showMap(index == 1),
+        destinations: [
+          if (isManager)
+            const PlatformDestination(
+              label: 'Overview',
+              icon: Icons.dashboard_outlined,
+              cupertinoIcon: CupertinoIcons.chart_bar,
+              sfSymbol: 'chart.bar',
+            )
+          else
+            const PlatformDestination(
+              label: 'List',
+              icon: Icons.list_alt_outlined,
+              cupertinoIcon: CupertinoIcons.list_bullet,
+              sfSymbol: 'list.bullet',
+            ),
+          const PlatformDestination(
+            label: 'Map',
+            icon: Icons.map_outlined,
+            cupertinoIcon: CupertinoIcons.map,
+            sfSymbol: 'map',
+          ),
+        ],
+      ),
       body: Material(
         color: colors.surfaceContainerLowest,
         child: SafeArea(
@@ -38,49 +67,9 @@ final class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SegmentedButton<WorkspaceRole>(
-                      expandedInsets: EdgeInsets.zero,
-                      showSelectedIcon: false,
-                      selected: {workspace.role},
-                      segments: const [
-                        ButtonSegment(
-                          value: WorkspaceRole.technician,
-                          label: Text('Technician'),
-                          icon: Icon(Icons.handyman_outlined, size: 18),
-                        ),
-                        ButtonSegment(
-                          value: WorkspaceRole.manager,
-                          label: Text('Manager'),
-                          icon: Icon(Icons.insights_outlined, size: 18),
-                        ),
-                      ],
-                      onSelectionChanged: (selection) =>
-                          controller.selectRole(selection.single),
-                    ),
-                    const SizedBox(height: 4),
-                    SegmentedButton<bool>(
-                      expandedInsets: EdgeInsets.zero,
-                      showSelectedIcon: false,
-                      selected: {workspace.showMap},
-                      segments: [
-                        ButtonSegment(
-                          value: false,
-                          label: Text(isManager ? 'Overview' : 'List'),
-                          icon: Icon(
-                            isManager
-                                ? Icons.dashboard_outlined
-                                : Icons.list_alt_outlined,
-                            size: 18,
-                          ),
-                        ),
-                        const ButtonSegment(
-                          value: true,
-                          label: Text('Map'),
-                          icon: Icon(Icons.map_outlined, size: 18),
-                        ),
-                      ],
-                      onSelectionChanged: (selection) =>
-                          controller.showMap(selection.single),
+                    WorkspaceRoleSelector(
+                      role: workspace.role,
+                      onSelected: controller.selectRole,
                     ),
                     if (feed.value?.isFromCache ?? false)
                       Padding(
