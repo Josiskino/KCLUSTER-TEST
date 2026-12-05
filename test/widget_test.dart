@@ -12,6 +12,7 @@ import 'package:kcluster/core/providers/interventions/intervention_providers.dar
 import 'package:kcluster/core/providers/preferences/shared_preferences_provider.dart';
 import 'package:kcluster/domain/entities/interventions/intervention.dart';
 import 'package:kcluster/flavors.dart';
+import 'package:kcluster/presentation/widgets/common/android_bottom_tab_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -54,8 +55,20 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final roles = find.byType(CupertinoSlidingSegmentedControl<int>);
+        expect(roles, findsOneWidget);
+        if (platform == AppPlatform.android) {
+          expect(
+            tester
+                .widget<CupertinoSlidingSegmentedControl<int>>(roles)
+                .thumbColor,
+            const Color(0xFF6F52ED),
+          );
+          expect(find.byType(NavigationBar), findsNothing);
+        }
+
         final tabBar = find.byType(
-          platform == AppPlatform.ios ? CupertinoTabBar : NavigationBar,
+          platform == AppPlatform.ios ? CupertinoTabBar : AndroidBottomTabBar,
         );
         expect(tabBar, findsOneWidget);
         Finder tab(String label) =>
@@ -64,6 +77,12 @@ void main() {
         expect(tab('List'), findsOneWidget);
         await tester.tap(tab('Map'));
         await tester.pumpAndSettle();
+        if (platform == AppPlatform.android) {
+          expect(
+            tester.widget<AndroidBottomTabBar>(tabBar).navigation.selectedIndex,
+            1,
+          );
+        }
 
         await tester.tap(find.text('Manager'));
         await tester.pumpAndSettle();

@@ -4,12 +4,14 @@ final class PlatformDestination {
   const PlatformDestination({
     required this.label,
     required this.icon,
+    required this.selectedIcon,
     required this.cupertinoIcon,
     required this.sfSymbol,
   });
 
   final String label;
   final IconData icon;
+  final IconData selectedIcon;
   final IconData cupertinoIcon;
   final String sfSymbol;
 }

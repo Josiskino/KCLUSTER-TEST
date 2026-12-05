@@ -39,6 +39,7 @@ final class HomeScreen extends ConsumerWidget {
             const PlatformDestination(
               label: 'Overview',
               icon: Icons.dashboard_outlined,
+              selectedIcon: Icons.dashboard,
               cupertinoIcon: CupertinoIcons.chart_bar,
               sfSymbol: 'chart.bar',
             )
@@ -46,12 +47,14 @@ final class HomeScreen extends ConsumerWidget {
             const PlatformDestination(
               label: 'List',
               icon: Icons.list_alt_outlined,
+              selectedIcon: Icons.list_alt,
               cupertinoIcon: CupertinoIcons.list_bullet,
               sfSymbol: 'list.bullet',
             ),
           const PlatformDestination(
             label: 'Map',
             icon: Icons.map_outlined,
+            selectedIcon: Icons.map,
             cupertinoIcon: CupertinoIcons.map,
             sfSymbol: 'map',
           ),

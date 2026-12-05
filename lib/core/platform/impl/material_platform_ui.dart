@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../presentation/widgets/common/android_bottom_tab_bar.dart';
+import '../../../presentation/widgets/common/android_segmented_tabs.dart';
 import '../platform_ui.dart';
 
 final class MaterialPlatformUi implements PlatformUi {
@@ -28,17 +30,7 @@ final class MaterialShell implements PlatformShell {
     body: body,
     bottomNavigationBar: navigation == null
         ? null
-        : NavigationBar(
-            selectedIndex: navigation.selectedIndex,
-            onDestinationSelected: navigation.onSelected,
-            destinations: [
-              for (final destination in navigation.destinations)
-                NavigationDestination(
-                  icon: Icon(destination.icon),
-                  label: destination.label,
-                ),
-            ],
-          ),
+        : AndroidBottomTabBar(navigation: navigation),
   );
 }
 
@@ -50,15 +42,10 @@ final class MaterialControls implements PlatformControls {
     required List<String> labels,
     required int selectedIndex,
     required ValueChanged<int> onSelected,
-  }) => SegmentedButton<int>(
-    expandedInsets: EdgeInsets.zero,
-    showSelectedIcon: false,
-    segments: [
-      for (final (index, label) in labels.indexed)
-        ButtonSegment(value: index, label: Text(label)),
-    ],
-    selected: {selectedIndex},
-    onSelectionChanged: (selection) => onSelected(selection.single),
+  }) => AndroidSegmentedTabs(
+    labels: labels,
+    selectedIndex: selectedIndex,
+    onSelected: onSelected,
   );
 }
 
