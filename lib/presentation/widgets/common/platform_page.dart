@@ -15,5 +15,5 @@ final class PlatformPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(platformUiProvider).buildPage(title: title, body: body);
+      ref.watch(platformUiProvider).shell.buildPage(title: title, body: body);
 }

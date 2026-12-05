@@ -11,18 +11,18 @@ part 'app_router.g.dart';
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final platformUi = ref.watch(platformUiProvider);
+  final motion = ref.watch(platformUiProvider).motion;
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     routes: [
       GoRoute(
         path: AppRoutes.home,
         pageBuilder: (context, state) =>
-            platformUi.page<void>(key: state.pageKey, child: const AppEntry()),
+            motion.page<void>(key: state.pageKey, child: const AppEntry()),
       ),
       GoRoute(
         path: AppRoutes.interventionPattern,
-        pageBuilder: (context, state) => platformUi.page<void>(
+        pageBuilder: (context, state) => motion.page<void>(
           key: state.pageKey,
           child: InterventionDetailsScreen(id: state.pathParameters['id']!),
         ),
